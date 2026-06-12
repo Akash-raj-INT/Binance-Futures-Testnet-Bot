@@ -10,7 +10,6 @@ from typing import Optional
 VALID_SIDES = {"BUY", "SELL"}
 VALID_ORDER_TYPES = {"MARKET", "LIMIT", "STOP_MARKET", "STOP"}
 
-# Binance symbol pattern: uppercase letters only
 _SYMBOL_RE = re.compile(r"^[A-Z]{3,20}$")
 
 
@@ -68,7 +67,6 @@ def validate_price(price: Optional[str], order_type: str) -> Optional[float]:
             raise ValidationError(f"Price must be > 0, got {p}.")
         return p
     if price is not None:
-        # Warn but don't block — price is silently ignored for MARKET
         pass
     return None
 

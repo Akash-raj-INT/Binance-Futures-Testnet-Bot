@@ -21,12 +21,10 @@ def setup_logging(log_level: str = "INFO") -> logging.Logger:
         datefmt="%Y-%m-%dT%H:%M:%S",
     )
 
-    # File handler — full detail
     fh = logging.FileHandler(LOG_FILE, encoding="utf-8")
     fh.setLevel(logging.DEBUG)
     fh.setFormatter(fmt)
 
-    # Console handler — INFO and above only
     ch = logging.StreamHandler(sys.stdout)
     ch.setLevel(logging.INFO)
     ch.setFormatter(fmt)

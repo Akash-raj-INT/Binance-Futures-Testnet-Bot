@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
 cli.py — Command-line interface for the Binance Futures Testnet trading bot.
 
@@ -33,7 +32,6 @@ from bot.validators import (
     validate_symbol,
 )
 
-# ── ANSI colours (gracefully disabled if not a tty) ────────────────────────────
 _USE_COLOUR = sys.stdout.isatty()
 
 
@@ -41,14 +39,13 @@ def _c(code: str, text: str) -> str:
     return f"\033[{code}m{text}\033[0m" if _USE_COLOUR else text
 
 
-GREEN = lambda t: _c("32", t)   # noqa: E731
-RED   = lambda t: _c("31", t)   # noqa: E731
-CYAN  = lambda t: _c("36", t)   # noqa: E731
-BOLD  = lambda t: _c("1",  t)   # noqa: E731
-DIM   = lambda t: _c("2",  t)   # noqa: E731
+GREEN = lambda t: _c("32", t)
+RED   = lambda t: _c("31", t)
+CYAN  = lambda t: _c("36", t)
+BOLD  = lambda t: _c("1",  t)
+DIM   = lambda t: _c("2",  t)
 
 
-# ── Helpers ─────────────────────────────────────────────────────────────────────
 
 def _print_separator(char: str = "─", width: int = 60) -> None:
     print(DIM(char * width))
@@ -116,12 +113,10 @@ def _load_credentials() -> tuple[str, str]:
     return api_key, api_secret
 
 
-# ── Sub-command handlers ────────────────────────────────────────────────────────
 
 def cmd_place(args: argparse.Namespace) -> None:
-    logger = args._logger  # injected below
+    logger = args._logger
 
-    # ── Validate inputs ────────────────────────────────────────────────────────
     try:
         symbol     = validate_symbol(args.symbol)
         side       = validate_side(args.side)
@@ -138,7 +133,6 @@ def cmd_place(args: argparse.Namespace) -> None:
 
     _print_order_summary(symbol, side, order_type, quantity, price, stop_price)
 
-    # ── Connect ────────────────────────────────────────────────────────────────
     api_key, api_secret = _load_credentials()
     try:
         client = BinanceFuturesClient(api_key, api_secret)
@@ -149,7 +143,6 @@ def cmd_place(args: argparse.Namespace) -> None:
 
     manager = OrderManager(client)
 
-    # ── Place order ────────────────────────────────────────────────────────────
     try:
         if order_type == "MARKET":
             raw = manager.place_market(symbol, side, quantity)
@@ -221,7 +214,6 @@ def cmd_account(args: argparse.Namespace) -> None:
     print()
 
 
-# ── Argument parser ─────────────────────────────────────────────────────────────
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
@@ -239,7 +231,6 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub = parser.add_subparsers(dest="command", required=True)
 
-    # ── place ──────────────────────────────────────────────────────────────────
     place = sub.add_parser("place", help="Place a new order")
     place.add_argument("--symbol", required=True, help="Trading pair, e.g. BTCUSDT")
     place.add_argument(
@@ -272,7 +263,6 @@ def build_parser() -> argparse.ArgumentParser:
     )
     place.set_defaults(func=cmd_place)
 
-    # ── account ────────────────────────────────────────────────────────────────
     acc = sub.add_parser("account", help="Show account balance overview")
     acc.set_defaults(func=cmd_account)
 

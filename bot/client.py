@@ -52,9 +52,7 @@ class BinanceFuturesClient:
         self._session = self._build_session()
         self._sync_time()
 
-    # ------------------------------------------------------------------
-    # Session helpers
-    # ------------------------------------------------------------------
+
 
     @staticmethod
     def _build_session() -> requests.Session:
@@ -70,9 +68,7 @@ class BinanceFuturesClient:
         session.mount("http://", adapter)
         return session
 
-    # ------------------------------------------------------------------
-    # Time sync
-    # ------------------------------------------------------------------
+
 
     def _sync_time(self) -> None:
         """Compute offset between local clock and exchange clock."""
@@ -92,17 +88,13 @@ class BinanceFuturesClient:
     def _timestamp(self) -> int:
         return int(time.time() * 1000) + self._ts_offset
 
-    # ------------------------------------------------------------------
-    # Signing
-    # ------------------------------------------------------------------
+
 
     def _sign(self, params: Dict[str, Any]) -> str:
         query = urlencode(params)
         return hmac.new(self._api_secret, query.encode(), hashlib.sha256).hexdigest()
 
-    # ------------------------------------------------------------------
-    # Core request
-    # ------------------------------------------------------------------
+
 
     def _request(
         self,
@@ -141,7 +133,6 @@ class BinanceFuturesClient:
 
         logger.debug("← HTTP %d | body=%s", response.status_code, response.text[:500])
 
-        # Parse JSON
         try:
             data = response.json()
         except ValueError:
@@ -149,7 +140,6 @@ class BinanceFuturesClient:
             response.raise_for_status()
             raise
 
-        # Binance error envelope
         if isinstance(data, dict) and "code" in data and data["code"] != 200:
             code = data["code"]
             msg = data.get("msg", "unknown error")
@@ -167,9 +157,7 @@ class BinanceFuturesClient:
         """Remove signature from logs."""
         return {k: ("***" if k == "signature" else v) for k, v in params.items()}
 
-    # ------------------------------------------------------------------
-    # Public API surface
-    # ------------------------------------------------------------------
+
 
     def get_exchange_info(self) -> Dict[str, Any]:
         return self._request("GET", "/fapi/v1/exchangeInfo", signed=False)

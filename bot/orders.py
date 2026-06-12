@@ -29,9 +29,7 @@ class OrderManager:
     def __init__(self, client: BinanceFuturesClient):
         self._client = client
 
-    # ------------------------------------------------------------------
-    # Public methods
-    # ------------------------------------------------------------------
+
 
     def place_market(self, symbol: str, side: str, quantity: float) -> Dict[str, Any]:
         """Place a MARKET order."""
@@ -101,9 +99,7 @@ class OrderManager:
         )
         return self._submit(params)
 
-    # ------------------------------------------------------------------
-    # Internal
-    # ------------------------------------------------------------------
+
 
     def _submit(self, params: Dict[str, Any]) -> Dict[str, Any]:
         logger.debug("Order params: %s", params)
